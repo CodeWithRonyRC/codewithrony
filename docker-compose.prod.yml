@@ -1,0 +1,51 @@
+name: codewithrony-prod
+
+services:
+  codewithrony_db:
+    image: postgres:16-alpine
+    container_name: codewithrony-postgres-prod
+    environment:
+      POSTGRES_USER: rony_user
+      POSTGRES_PASSWORD: rony_password
+      POSTGRES_DB: codewithrony_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rony_user -d codewithrony_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    container_name: codewithrony-backend-prod
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://rony_user:rony_password@codewithrony_db:5432/codewithrony_db?schema=public
+    depends_on:
+      codewithrony_db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    container_name: codewithrony-frontend-prod
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: serve
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
