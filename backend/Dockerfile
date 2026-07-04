@@ -1,6 +1,7 @@
 ARG NODE_VERSION=24-alpine
 
 FROM node:${NODE_VERSION} AS base
+RUN apk add --no-cache openssl
 WORKDIR /usr/src/app
 
 COPY package*.json ./
