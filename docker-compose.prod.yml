@@ -5,11 +5,9 @@ services:
     image: postgres:16-alpine
     container_name: codewithrony-postgres-prod
     environment:
-      POSTGRES_USER: rony_user
-      POSTGRES_PASSWORD: rony_password
-      POSTGRES_DB: codewithrony_db
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:-rony_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-codewithrony_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -29,7 +27,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://rony_user:rony_password@codewithrony_db:5432/codewithrony_db?schema=public
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-rony_user}:${POSTGRES_PASSWORD:-change_me}@codewithrony_db:5432/${POSTGRES_DB:-codewithrony_db}?schema=public}
     depends_on:
       codewithrony_db:
         condition: service_healthy
